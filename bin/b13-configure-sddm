@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+USER_NAME="${1:-$B13_USER}"; [[ "$USER_NAME" == --* ]] && USER_NAME="$B13_USER"
+id "$USER_NAME" >/dev/null 2>&1 || b13_die "Usuário não existe: $USER_NAME"
+b13_step "Configurando SDDM autologin para $USER_NAME"
+b13_write_file /etc/sddm.conf.d/10-b13-autologin.conf 0644 <<EOF
+[Autologin]
+User=$USER_NAME
+Session=xfce.desktop
+
+[General]
+DisplayServer=x11
+
+[Users]
+RememberLastUser=true
+RememberLastSession=true
+EOF
+b13_systemctl enable sddm || true
+b13_ok "SDDM configurado."

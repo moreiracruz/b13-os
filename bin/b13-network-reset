@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+b13_step "Recuperação segura de rede"
+b13_systemctl unmask NetworkManager || true; b13_systemctl enable NetworkManager || true; b13_systemctl restart NetworkManager || true
+b13_systemctl enable ssh || b13_systemctl enable sshd || true; b13_systemctl restart ssh || b13_systemctl restart sshd || true
+ip -br addr || true; b13_ok "Rede/SSH reiniciados."

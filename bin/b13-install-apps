@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+PROFILE="common"
+while [[ $# -gt 0 ]]; do case "$1" in --profile) PROFILE="${2:-common}"; shift 2;; --yes|-y|--dry-run|--verbose|-v) shift;; *) shift;; esac; done
+b13_step "Instalando pacotes do perfil: $PROFILE"
+# shellcheck disable=SC2206
+pkgs=( $B13_APT_COMMON $B13_APT_DESKTOP )
+case "$PROFILE" in tvbox) pkgs+=( $B13_APT_TVBOX );; maintenance) pkgs+=( $B13_APT_MAINTENANCE );; common|desktop) ;; *) b13_die "Perfil inválido: $PROFILE";; esac
+b13_apt_install "${pkgs[@]}"
+b13_ok "Pacotes instalados."

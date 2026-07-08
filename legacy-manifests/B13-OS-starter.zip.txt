@@ -1,0 +1,24 @@
+Archive:  /mnt/data/B13-OS-starter.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-07-07 09:21   B13-OS/
+        0  2026-07-07 09:21   B13-OS/scripts/
+     1655  2026-07-07 09:21   B13-OS/scripts/b13-init-chatgpt.sh
+     1797  2026-07-07 09:21   B13-OS/scripts/install-b13-tools.sh
+      533  2026-07-07 09:21   B13-OS/scripts/cleanup-xfce.sh
+      374  2026-07-07 09:21   B13-OS/scripts/fix-xorg-card1.sh
+      346  2026-07-07 09:21   B13-OS/scripts/configure-autologin.sh
+        0  2026-07-07 09:21   B13-OS/configs/
+        0  2026-07-07 09:21   B13-OS/docs/
+      481  2026-07-07 09:21   B13-OS/docs/HARDWARE.md
+      442  2026-07-07 09:21   B13-OS/docs/AUDIO_HDMI.md
+        0  2026-07-07 09:21   B13-OS/hardware/
+        0  2026-07-07 09:21   B13-OS/themes/
+        0  2026-07-07 09:21   B13-OS/wallpapers/
+        0  2026-07-07 09:21   B13-OS/tools/
+     2039  2026-07-07 09:21   B13-OS/README.md
+     6330  2026-07-07 09:21   B13-OS/PROJECT_CONTEXT_FOR_CHATGPT.md
+       36  2026-07-07 09:21   B13-OS/.gitignore
+      650  2026-07-07 09:21   B13-OS/ROADMAP.md
+---------                     -------
+    14683                     19 files

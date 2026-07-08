@@ -1,0 +1,44 @@
+Archive:  /mnt/data/b13-os-repo.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-07-07 13:43   b13-os/
+      112  2026-07-07 13:43   b13-os/.gitignore
+        0  2026-07-07 13:43   b13-os/etc/
+        0  2026-07-07 13:43   b13-os/etc/b13/
+     1270  2026-07-07 13:43   b13-os/etc/b13/b13.env
+        0  2026-07-07 13:43   b13-os/lib/
+     3100  2026-07-07 13:43   b13-os/lib/b13-lib.sh
+        0  2026-07-07 13:44   b13-os/bin/
+     2907  2026-07-07 13:43   b13-os/bin/b13-info
+     3058  2026-07-07 13:43   b13-os/bin/b13-check
+     1366  2026-07-07 13:43   b13-os/bin/b13-uboot-env-fix
+     1239  2026-07-07 13:43   b13-os/bin/b13-install-apps
+     1506  2026-07-07 13:43   b13-os/bin/b13-configure-base
+     1184  2026-07-07 13:43   b13-os/bin/b13-configure-xorg
+     1299  2026-07-07 13:43   b13-os/bin/b13-configure-sddm
+     1123  2026-07-07 13:43   b13-os/bin/b13-configure-bluetooth
+     1569  2026-07-07 13:44   b13-os/bin/b13-apply-profile
+     1461  2026-07-07 13:43   b13-os/bin/b13-cleanup
+     1830  2026-07-07 13:43   b13-os/bin/b13-backup-config
+     1460  2026-07-07 13:43   b13-os/bin/b13-firstboot
+     3992  2026-07-07 13:43   b13-os/bin/b13-master-prepare
+     3129  2026-07-07 13:44   b13-os/bin/b13-optimize-xfce
+        0  2026-07-07 13:43   b13-os/systemd/
+      331  2026-07-07 13:43   b13-os/systemd/b13-firstboot.service
+        0  2026-07-07 13:43   b13-os/scripts/
+     1656  2026-07-07 13:44   b13-os/scripts/install-to-system.sh
+      596  2026-07-07 13:43   b13-os/scripts/dev-lint.sh
+        0  2026-07-07 13:43   b13-os/tools/
+     1719  2026-07-07 13:43   b13-os/tools/b13-clone-emmc.sh
+     1459  2026-07-07 13:43   b13-os/tools/b13-restore-emmc.sh
+        0  2026-07-07 13:43   b13-os/dangerous/
+     1242  2026-07-07 13:43   b13-os/dangerous/b13-aml-install-to-emmc-wrapper.sh
+      288  2026-07-07 13:43   b13-os/Makefile
+     3430  2026-07-07 13:44   b13-os/README.md
+        0  2026-07-07 13:43   b13-os/docs/
+     1345  2026-07-07 13:43   b13-os/docs/HARDWARE_STATE.md
+     1451  2026-07-07 13:43   b13-os/docs/IMAGE_MASTER.md
+     1319  2026-07-07 13:43   b13-os/docs/TROUBLESHOOTING.md
+     1240  2026-07-07 13:44   b13-os/docs/ROADMAP.md
+---------                     -------
+    47681                     39 files

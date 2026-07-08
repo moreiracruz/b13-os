@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+
+TARGET_USER="${B13_USER:-user}"
+TARGET_FULL_NAME="${B13_USER_FULL_NAME:-Usuário B13}"
+LEGACY_USER="${B13_LEGACY_USER:-pawloandre}"
+REMOVE_LEGACY="${B13_REMOVE_LEGACY_USER:-1}"
+
+for a in "$@"; do
+  case "$a" in
+    --keep-legacy) REMOVE_LEGACY=0 ;;
+    --remove-legacy) REMOVE_LEGACY=1 ;;
+    --user=*) TARGET_USER="${a#--user=}" ;;
+  esac
+done
+
+[[ "$TARGET_USER" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]] || b13_die "Nome de usuário Linux inválido: $TARGET_USER"
+
+b13_step "Configurando usuário padrão B13: $TARGET_USER ($TARGET_FULL_NAME)"
+
+if ! id "$TARGET_USER" >/dev/null 2>&1; then
+  b13_run adduser --disabled-password --gecos "$TARGET_FULL_NAME" "$TARGET_USER"
+  b13_ok "Usuário criado: $TARGET_USER"
+else
+  b13_ok "Usuário já existe: $TARGET_USER"
+  if b13_has_cmd chfn; then b13_run chfn -f "$TARGET_FULL_NAME" "$TARGET_USER" || true; fi
+fi
+
+# Permissões equivalentes ao usuário validado na primeira B13, com fallback seguro.
+DEFAULT_GROUPS=(sudo adm dialout cdrom audio video plugdev users netdev bluetooth input render)
+GROUPS_TO_ADD=()
+if id "$LEGACY_USER" >/dev/null 2>&1; then
+  while IFS= read -r g; do
+    [[ -n "$g" && "$g" != "$LEGACY_USER" && "$g" != "$TARGET_USER" ]] && GROUPS_TO_ADD+=("$g")
+  done < <(id -nG "$LEGACY_USER" | tr ' ' '\n')
+fi
+[[ ${#GROUPS_TO_ADD[@]} -gt 0 ]] || GROUPS_TO_ADD=("${DEFAULT_GROUPS[@]}")
+
+for g in "${GROUPS_TO_ADD[@]}"; do
+  if getent group "$g" >/dev/null 2>&1; then
+    b13_run usermod -aG "$g" "$TARGET_USER"
+    b13_info "Grupo garantido para $TARGET_USER: $g"
+  else
+    b13_debug "Grupo ausente ignorado: $g"
+  fi
+done
+
+USER_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+b13_install_dir 0700 "$USER_HOME/.ssh"
+chown -R "$TARGET_USER:$TARGET_USER" "$USER_HOME"
+
+if id "$LEGACY_USER" >/dev/null 2>&1 && [[ "$LEGACY_USER" != "$TARGET_USER" ]]; then
+  LEGACY_HOME="$(getent passwd "$LEGACY_USER" | cut -d: -f6 || true)"
+  if [[ -d "$LEGACY_HOME/.ssh" && ! -s "$USER_HOME/.ssh/authorized_keys" ]]; then
+    b13_run cp -a "$LEGACY_HOME/.ssh/authorized_keys" "$USER_HOME/.ssh/authorized_keys" 2>/dev/null || true
+    chown -R "$TARGET_USER:$TARGET_USER" "$USER_HOME/.ssh" || true
+    chmod 0700 "$USER_HOME/.ssh" || true
+    chmod 0600 "$USER_HOME/.ssh/authorized_keys" 2>/dev/null || true
+    b13_info "authorized_keys migrado de $LEGACY_USER para $TARGET_USER."
+  fi
+
+  if [[ "$REMOVE_LEGACY" == "1" ]]; then
+    b13_confirm "Remover o usuário legado $LEGACY_USER depois de criar backup da home?"
+    BACKUP_DIR="${B13_BACKUP_DIR:-/var/backups/b13}/users"
+    b13_install_dir 0750 "$BACKUP_DIR"
+    if [[ -d "$LEGACY_HOME" ]]; then
+      BACKUP_FILE="$BACKUP_DIR/${LEGACY_USER}-home-$(date +%Y%m%d-%H%M%S).tar.gz"
+      b13_run tar -czf "$BACKUP_FILE" -C "$(dirname "$LEGACY_HOME")" "$(basename "$LEGACY_HOME")"
+      chmod 0600 "$BACKUP_FILE" || true
+      b13_ok "Backup da home legado criado: $BACKUP_FILE"
+    fi
+    pkill -KILL -u "$LEGACY_USER" 2>/dev/null || true
+    b13_run deluser --remove-home "$LEGACY_USER" || b13_run userdel -r "$LEGACY_USER" || true
+    b13_ok "Usuário legado removido: $LEGACY_USER"
+  else
+    b13_warn "Usuário legado mantido por opção: $LEGACY_USER"
+  fi
+fi
+
+b13_ok "Usuário padrão B13 configurado: $TARGET_USER"

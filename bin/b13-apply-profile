@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+exec "$B13_ROOT/bin/b13-profile" "${B13_PROFILE_DEFAULT:-maintenance}" "$@"

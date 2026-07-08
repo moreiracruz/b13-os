@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_setup_logging
+usage(){ echo "Uso: b13-info [--report ARQUIVO] [--json]"; }
+REPORT=""; JSON=0
+while [[ $# -gt 0 ]]; do case "$1" in --report) REPORT="${2:-}"; shift 2;; --json) JSON=1; shift;; --help|-h) usage; exit 0;; *) b13_die "Argumento inválido: $1";; esac; done
+collect(){
+  local os="unknown"; [[ -f /etc/os-release ]] && os="$(. /etc/os-release; echo "$PRETTY_NAME")"
+  if [[ "$JSON" == "1" ]]; then
+    printf '{\n'
+    printf '  "hostname": %s,\n' "$(hostname | jq -R . 2>/dev/null || printf '"%s"' "$(hostname)")"
+    printf '  "kernel": %s,\n' "$(uname -r | jq -R . 2>/dev/null || printf '"%s"' "$(uname -r)")"
+    printf '  "arch": %s,\n' "$(uname -m | jq -R . 2>/dev/null || printf '"%s"' "$(uname -m)")"
+    printf '  "os": %s\n' "$(printf '%s' "$os" | jq -R . 2>/dev/null || printf '"%s"' "$os")"
+    printf '}\n'; return
+  fi
+  echo "=== B13 OS Info ==="
+  echo "Nome: ${B13_OS_NAME:-B13 OS} ${B13_PROJECT_VERSION:-}"; echo "Modelo: ${B13_MODEL:-unknown}"; echo "SoC: ${B13_SOC:-unknown}"
+  echo "Hostname: $(hostname)"; echo "Kernel: $(uname -r)"; echo "Arquitetura: $(uname -m)"; echo "OS: $os"
+  echo "Boot config: $(grep -E '^box=' "$B13_BOOT_CONFIG" 2>/dev/null || echo 'não encontrado')"
+  echo "Root: $(findmnt -no SOURCE / 2>/dev/null || true)"; echo "Boot: $(findmnt -no SOURCE /boot 2>/dev/null || true)"
+  echo "IPs: $(hostname -I 2>/dev/null | xargs || true)"; echo "DRI: $(ls /dev/dri 2>/dev/null | xargs || echo 'não detectado')"
+  echo "Bluetooth: $(ls /sys/class/bluetooth 2>/dev/null | xargs || echo 'não detectado')"
+  echo "Áudio ALSA:"; aplay -l 2>/dev/null || true
+  echo "Memória:"; free -h || true
+  echo "Disco:"; df -h / /boot 2>/dev/null || df -h /
+}
+if [[ -n "$REPORT" ]]; then b13_install_dir 0755 "$(dirname "$REPORT")"; collect | tee "$REPORT"; b13_ok "Relatório salvo: $REPORT"; else collect; fi
