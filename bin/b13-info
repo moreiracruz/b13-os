@@ -19,8 +19,10 @@ collect(){
   echo "Hostname: $(hostname)"; echo "Kernel: $(uname -r)"; echo "Arquitetura: $(uname -m)"; echo "OS: $os"
   echo "Boot config: $(grep -E '^box=' "$B13_BOOT_CONFIG" 2>/dev/null || echo 'não encontrado')"
   echo "Root: $(findmnt -no SOURCE / 2>/dev/null || true)"; echo "Boot: $(findmnt -no SOURCE /boot 2>/dev/null || true)"
-  echo "IPs: $(hostname -I 2>/dev/null | xargs || true)"; echo "DRI: $(ls /dev/dri 2>/dev/null | xargs || echo 'não detectado')"
-  echo "Bluetooth: $(ls /sys/class/bluetooth 2>/dev/null | xargs || echo 'não detectado')"
+  dri_output=""; [[ -d /dev/dri ]] && dri_output="$(find /dev/dri -type f -printf '%f ' 2>/dev/null | xargs)" || dri_output="não detectado"
+  echo "IPs: $(hostname -I 2>/dev/null | xargs || true)"; echo "DRI: $dri_output"
+  bt_output=""; [[ -d /sys/class/bluetooth ]] && bt_output="$(find /sys/class/bluetooth -maxdepth 1 -type l -printf '%f ' 2>/dev/null | xargs)" || bt_output="não detectado"
+  echo "Bluetooth: $bt_output"
   echo "Áudio ALSA:"; aplay -l 2>/dev/null || true
   echo "Memória:"; free -h || true
   echo "Disco:"; df -h / /boot 2>/dev/null || df -h /

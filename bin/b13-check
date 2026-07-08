@@ -4,10 +4,74 @@ B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; sour
 failures=0; warns=0
 ok(){ printf '[OK] %s\n' "$*"; }; warn(){ printf '[AVISO] %s\n' "$*"; warns=$((warns+1)); }; fail(){ printf '[FALHA] %s\n' "$*"; failures=$((failures+1)); }
 section(){ printf '\n== %s ==\n' "$*"; }
-check_file(){ [[ -f "$1" ]] && ok "$2" || fail "$2 ausente: $1"; }; check_dev(){ [[ -e "$1" ]] && ok "$2" || fail "$2 ausente: $1"; }; check_cmd(){ b13_has_cmd "$1" && ok "comando $1" || warn "comando ausente: $1"; }
-section "Arquitetura e kernel"; arch="$(dpkg --print-architecture 2>/dev/null || uname -m)"; [[ "$arch" == arm64 || "$arch" == aarch64 ]] && ok "arquitetura ARM64: $arch" || warn "arquitetura inesperada: $arch"; uname -r | grep -q 'meson64' && ok "kernel meson64: $(uname -r)" || warn "kernel não parece meson64: $(uname -r)"
-section "Disco/eMMC/boot"; check_dev "$B13_EMMC" "eMMC esperada $B13_EMMC"; check_file "$B13_BOOT_CONFIG" "boot.config"; [[ -f "$B13_BOOT_CONFIG" ]] && grep -q "box=${B13_BOX}" "$B13_BOOT_CONFIG" && ok "box=${B13_BOX}" || warn "box=${B13_BOX} não confirmado"; [[ -f "$B13_DTB" ]] && ok "DTB esperado" || warn "DTB esperado ausente: $B13_DTB"
-section "U-Boot env"; check_file "$B13_FW_ENV_CONFIG" "fw_env.config"; expected="$B13_UBOOT_ENV_DEVICE $B13_UBOOT_ENV_OFFSET $B13_UBOOT_ENV_SIZE $B13_UBOOT_ENV_SECTOR_SIZE"; [[ -f "$B13_FW_ENV_CONFIG" ]] && grep -Fq "$expected" "$B13_FW_ENV_CONFIG" && ok "offset U-Boot correto" || warn "offset U-Boot não confirmado"; check_cmd fw_printenv
-section "Gráfico"; check_dev "$B13_XORG_CARD" "DRI card1"; [[ -f "$B13_XORG_CONF" ]] && grep -Fq "$B13_XORG_CARD" "$B13_XORG_CONF" && ok "Xorg força card1" || warn "config Xorg card1 ausente"
-section "Rede/Bluetooth/Áudio"; systemctl is-enabled NetworkManager >/dev/null 2>&1 && ok "NetworkManager habilitado" || warn "NetworkManager não habilitado"; systemctl is-enabled bluetooth >/dev/null 2>&1 && ok "Bluetooth habilitado" || warn "Bluetooth não habilitado"; [[ -d /sys/class/bluetooth ]] && ok "Bluetooth detectado" || warn "Bluetooth não detectado"; aplay -l 2>/dev/null | grep -qi 'card' && ok "ALSA tem dispositivo de playback" || warn "ALSA sem playback detectado"; [[ -e /proc/device-tree/sound ]] && ok "DTB expõe sound" || warn "HDMI áudio pendente: /proc/device-tree/sound ausente"
+check_file(){ if [[ -f "$1" ]]; then ok "$2"; else fail "$2 ausente: $1"; fi; }
+check_dev(){ if [[ -e "$1" ]]; then ok "$2"; else fail "$2 ausente: $1"; fi; }
+check_cmd(){ if b13_has_cmd "$1"; then ok "comando $1"; else warn "comando ausente: $1"; fi; }
+section "Arquitetura e kernel"
+arch="$(dpkg --print-architecture 2>/dev/null || uname -m)"
+if [[ "$arch" == arm64 || "$arch" == aarch64 ]]; then
+  ok "arquitetura ARM64: $arch"
+else
+  warn "arquitetura inesperada: $arch"
+fi
+if uname -r | grep -q 'meson64'; then
+  ok "kernel meson64: $(uname -r)"
+else
+  warn "kernel não parece meson64: $(uname -r)"
+fi
+section "Disco/eMMC/boot"
+check_dev "$B13_EMMC" "eMMC esperada $B13_EMMC"
+check_file "$B13_BOOT_CONFIG" "boot.config"
+if [[ -f "$B13_BOOT_CONFIG" ]] && grep -q "box=${B13_BOX}" "$B13_BOOT_CONFIG"; then
+  ok "box=${B13_BOX}"
+else
+  warn "box=${B13_BOX} não confirmado"
+fi
+if [[ -f "$B13_DTB" ]]; then
+  ok "DTB esperado"
+else
+  warn "DTB esperado ausente: $B13_DTB"
+fi
+section "U-Boot env"
+check_file "$B13_FW_ENV_CONFIG" "fw_env.config"
+expected="$B13_UBOOT_ENV_DEVICE $B13_UBOOT_ENV_OFFSET $B13_UBOOT_ENV_SIZE $B13_UBOOT_ENV_SECTOR_SIZE"
+if [[ -f "$B13_FW_ENV_CONFIG" ]] && grep -Fq "$expected" "$B13_FW_ENV_CONFIG"; then
+  ok "offset U-Boot correto"
+else
+  warn "offset U-Boot não confirmado"
+fi
+check_cmd fw_printenv
+section "Gráfico"
+check_dev "$B13_XORG_CARD" "DRI card1"
+if [[ -f "$B13_XORG_CONF" ]] && grep -Fq "$B13_XORG_CARD" "$B13_XORG_CONF"; then
+  ok "Xorg força card1"
+else
+  warn "config Xorg card1 ausente"
+fi
+section "Rede/Bluetooth/Áudio"
+if systemctl is-enabled NetworkManager >/dev/null 2>&1; then
+  ok "NetworkManager habilitado"
+else
+  warn "NetworkManager não habilitado"
+fi
+if systemctl is-enabled bluetooth >/dev/null 2>&1; then
+  ok "Bluetooth habilitado"
+else
+  warn "Bluetooth não habilitado"
+fi
+if [[ -d /sys/class/bluetooth ]]; then
+  ok "Bluetooth detectado"
+else
+  warn "Bluetooth não detectado"
+fi
+if aplay -l 2>/dev/null | grep -qi 'card'; then
+  ok "ALSA tem dispositivo de playback"
+else
+  warn "ALSA sem playback detectado"
+fi
+if [[ -e /proc/device-tree/sound ]]; then
+  ok "DTB expõe sound"
+else
+  warn "HDMI áudio pendente: /proc/device-tree/sound ausente"
+fi
 section "Resumo"; printf '%d falha(s), %d aviso(s).\n' "$failures" "$warns"; [[ $failures -eq 0 ]]

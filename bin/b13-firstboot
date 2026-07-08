@@ -4,7 +4,10 @@ B13_ROOT="${B13_ROOT:-/opt/b13}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_setup_l
 b13_step "Primeiro boot do clone"
 [[ -s /etc/machine-id ]] || systemd-machine-id-setup || true
 if ! ls /etc/ssh/ssh_host_* >/dev/null 2>&1; then ssh-keygen -A || true; fi
-suffix="$(cat /etc/machine-id 2>/dev/null | cut -c1-8 | tr '[:lower:]' '[:upper:]')"; [[ -n "$suffix" ]] && hostnamectl set-hostname "${B13_HOSTNAME_PREFIX:-B13}-$suffix" || true
+suffix="$(cut -c1-8 < /etc/machine-id 2>/dev/null | tr '[:lower:]' '[:upper:]')" || true
+if [[ -n "$suffix" ]]; then
+  hostnamectl set-hostname "${B13_HOSTNAME_PREFIX:-B13}-$suffix" || true
+fi
 systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
 systemctl disable b13-firstboot.service 2>/dev/null || true
 b13_ok "Firstboot concluído."
