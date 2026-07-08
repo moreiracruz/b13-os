@@ -4,10 +4,16 @@ B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; sour
 PROFILE="common"
 while [[ $# -gt 0 ]]; do case "$1" in --profile) PROFILE="${2:-common}"; shift 2;; --yes|-y|--dry-run|--verbose|-v) shift;; *) shift;; esac; done
 b13_step "Instalando pacotes do perfil: $PROFILE"
-pkgs=( $B13_APT_COMMON $B13_APT_DESKTOP )
+pkgs=()
+while IFS= read -r -a common_pkgs; do pkgs+=( "${common_pkgs[@]}" ); done <<<"$B13_APT_COMMON"
+while IFS= read -r -a desktop_pkgs; do pkgs+=( "${desktop_pkgs[@]}" ); done <<<"$B13_APT_DESKTOP"
 case "$PROFILE" in
-  tvbox) pkgs+=( $B13_APT_TVBOX );;
-  maintenance) pkgs+=( $B13_APT_MAINTENANCE );;
+  tvbox)
+    while IFS= read -r -a tvbox_pkgs; do pkgs+=( "${tvbox_pkgs[@]}" ); done <<<"$B13_APT_TVBOX"
+    ;;
+  maintenance)
+    while IFS= read -r -a maint_pkgs; do pkgs+=( "${maint_pkgs[@]}" ); done <<<"$B13_APT_MAINTENANCE"
+    ;;
   common|desktop) ;;
   *) b13_die "Perfil inválido: $PROFILE";;
 esac
