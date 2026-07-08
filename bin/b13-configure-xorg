@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+b13_step "Configurando Xorg modesetting em /dev/dri/card1"
+b13_write_file "$B13_XORG_CONF" 0644 <<EOF
+Section "Device"
+    Identifier "Amlogic VPU"
+    Driver "modesetting"
+    Option "kmsdev" "$B13_XORG_CARD"
+    Option "AccelMethod" "none"
+EndSection
+EOF
+b13_ok "Xorg card1 configurado. Reinicie SDDM ou o sistema."

@@ -1,0 +1,18 @@
+Archive:  /mnt/data/b13-os-scripts.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-07-07 20:40   mnt/data/b13-os-scripts/
+        0  2026-07-07 20:41   mnt/data/b13-os-scripts/scripts/
+     1188  2026-07-07 20:41   mnt/data/b13-os-scripts/scripts/00-b13-preflight.sh
+     2643  2026-07-07 20:41   mnt/data/b13-os-scripts/scripts/10-b13-common-base.sh
+        0  2026-07-07 20:41   mnt/data/b13-os-scripts/profiles/
+     2942  2026-07-07 20:41   mnt/data/b13-os-scripts/profiles/b13-profile-tvbox.sh
+     2526  2026-07-07 20:41   mnt/data/b13-os-scripts/profiles/b13-profile-maintenance.sh
+        0  2026-07-07 20:41   mnt/data/b13-os-scripts/docs/
+     1025  2026-07-07 20:41   mnt/data/b13-os-scripts/docs/PLAN.md
+        0  2026-07-07 20:41   mnt/data/b13-os-scripts/tools/
+     1277  2026-07-07 20:41   mnt/data/b13-os-scripts/tools/b13-prepare-master-image.sh
+      743  2026-07-07 20:41   mnt/data/b13-os-scripts/tools/b13-clone-emmc.sh
+     1170  2026-07-07 20:41   mnt/data/b13-os-scripts/README.md
+---------                     -------
+    13514                     13 files

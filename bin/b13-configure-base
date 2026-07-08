@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+b13_step "Configuração base"
+b13_write_file /etc/default/keyboard 0644 <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="br"
+XKBVARIANT="abnt2"
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+b13_has_cmd timedatectl && b13_run timedatectl set-timezone America/Recife || true
+b13_has_cmd localectl && b13_run localectl set-x11-keymap br pc105 abnt2 || true
+if b13_has_cmd locale-gen; then b13_run sed -i 's/^# *pt_BR.UTF-8 UTF-8/pt_BR.UTF-8 UTF-8/' /etc/locale.gen || true; b13_run locale-gen pt_BR.UTF-8 || true; fi
+b13_ok "Base configurada."

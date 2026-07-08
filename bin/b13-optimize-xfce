@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+TARGET_USER="${B13_USER:-user}"; USER_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6 || true)"
+b13_step "Otimizando XFCE para pouca RAM"
+# Remove compositor para reduzir custo em Panfrost/Xorg nesta box.
+if [[ -n "$USER_HOME" && -d "$USER_HOME" ]]; then
+  b13_install_dir 0755 "$USER_HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
+  b13_write_file "$USER_HOME/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" 0644 <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="false"/>
+  </property>
+</channel>
+EOF
+  chown -R "$TARGET_USER:$TARGET_USER" "$USER_HOME/.config/xfce4" || true
+fi
+b13_systemctl disable cups 2>/dev/null || true; b13_systemctl disable avahi-daemon 2>/dev/null || true
+b13_ok "XFCE otimizado."

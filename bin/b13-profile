@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+usage(){ echo "Uso: sudo b13-profile {tvbox|maintenance|desktop} [--with-apps] [--yes] [--dry-run]"; }
+PROFILE="${1:-}"; [[ -n "$PROFILE" && "$PROFILE" != --* ]] && shift || true
+WITH_APPS=0
+for a in "$@"; do [[ "$a" == --with-apps ]] && WITH_APPS=1; done
+[[ "$PROFILE" =~ ^(tvbox|maintenance|desktop)$ ]] || { usage; exit 2; }
+flags=(); while IFS= read -r f; do [[ -n "$f" ]] && flags+=("$f"); done < <(b13_common_flags_array)
+b13_confirm "Aplicar perfil $PROFILE nesta B13?"
+[[ "$WITH_APPS" == 1 ]] && "$B13_ROOT/bin/b13-install-apps" --profile "$PROFILE" "${flags[@]}"
+"$B13_ROOT/bin/b13-configure-base" "${flags[@]}"; "$B13_ROOT/bin/b13-configure-user" "${flags[@]}"; "$B13_ROOT/bin/b13-uboot-env-fix" "${flags[@]}"; "$B13_ROOT/bin/b13-configure-xorg" "${flags[@]}"; "$B13_ROOT/bin/b13-configure-sddm" "${flags[@]}"; "$B13_ROOT/bin/b13-configure-bluetooth" "${flags[@]}"; "$B13_ROOT/bin/b13-optimize-xfce" "${flags[@]}"
+if [[ -x "$B13_ROOT/profiles/$PROFILE/apply.sh" ]]; then "$B13_ROOT/profiles/$PROFILE/apply.sh" "${flags[@]}"; fi
+"$B13_ROOT/bin/b13-check" || true
+b13_ok "Perfil $PROFILE aplicado."

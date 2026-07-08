@@ -1,0 +1,16 @@
+*.img
+*.img.gz
+*.img.xz
+*.img.zst
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.log
+.cache/
+dist/
+build/
+reports/
+.env
+.DS_Store
+/.idea/

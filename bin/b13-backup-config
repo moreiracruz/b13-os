@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+OUT="${B13_BACKUP_DIR:-/var/backups/b13}"; INCLUDE_SECRETS=0
+while [[ $# -gt 0 ]]; do case "$1" in --output) OUT="$2"; shift 2;; --include-secrets) INCLUDE_SECRETS=1; shift;; --yes|-y|--dry-run|--verbose|-v) shift;; *) shift;; esac; done
+b13_step "Backup de configuração"
+stamp="$(date +%Y%m%d-%H%M%S)"; work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT; mkdir -p "$work/files" "$work/reports"; b13_install_dir 0755 "$OUT"
+copy(){ local s="$1"; [[ -e "$s" ]] || return 0; mkdir -p "$work/files$(dirname "$s")"; cp -a "$s" "$work/files$s"; }
+for i in /etc/b13 "$B13_BOOT_CONFIG" "$B13_FW_ENV_CONFIG" "$B13_XORG_CONF" /etc/sddm.conf.d /etc/default/keyboard /etc/bluetooth /boot/extlinux /boot/uEnv.txt; do copy "$i"; done
+[[ "$INCLUDE_SECRETS" == 1 ]] && { b13_warn "Incluindo segredos no backup."; copy /etc/NetworkManager/system-connections; copy /etc/ssh; }
+"$B13_ROOT/bin/b13-info" --report "$work/reports/b13-info.txt" >/dev/null || true; lsblk -f > "$work/reports/lsblk.txt" 2>/dev/null || true; dmesg > "$work/reports/dmesg.txt" 2>/dev/null || true
+tarball="$OUT/b13-config-$stamp.tgz"; tar -C "$work" -czf "$tarball" .; chmod 0600 "$tarball"; b13_ok "Backup criado: $tarball"

@@ -1,0 +1,12 @@
+[Unit]
+Description=B13 OS first boot clone initializer
+After=network.target
+ConditionPathExists=/opt/b13/bin/b13-firstboot
+
+[Service]
+Type=oneshot
+ExecStart=/opt/b13/bin/b13-firstboot
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+b13_confirm "Preparar esta instalação como imagem mestre? Isso remove chaves SSH, machine-id e redes salvas."
+b13_step "Preparando imagem mestre clonável"
+b13_run apt-get clean || true; b13_run rm -rf /tmp/* /var/tmp/* || true; journalctl --rotate 2>/dev/null || true; journalctl --vacuum-time=1s 2>/dev/null || true
+b13_warn "Removendo conexões NetworkManager para não clonar Wi-Fi/segredos."; b13_run rm -f /etc/NetworkManager/system-connections/* || true
+b13_warn "Removendo chaves host SSH para regeneração no clone."; b13_run rm -f /etc/ssh/ssh_host_* || true
+b13_warn "Limpando machine-id."; b13_run truncate -s 0 /etc/machine-id || true; b13_run rm -f /var/lib/dbus/machine-id || true
+b13_systemctl enable b13-firstboot.service || true
+b13_ok "Imagem mestre preparada. Desligue e clone a eMMC a partir de outro Linux."

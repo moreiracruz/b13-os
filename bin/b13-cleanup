@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+b13_step "Limpeza segura"
+b13_run apt-get autoremove --purge -y || true; b13_run apt-get autoclean -y || true; b13_run apt-get clean || true
+find /home -maxdepth 2 -type d -name .cache -prune -exec rm -rf {}/* \; 2>/dev/null || true
+journalctl --vacuum-time=7d 2>/dev/null || true
+b13_ok "Limpeza concluída."

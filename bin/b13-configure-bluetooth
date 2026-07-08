@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
+b13_step "Configurando Bluetooth"
+b13_apt_install bluez bluetooth rfkill || true
+b13_run rfkill unblock bluetooth || true
+b13_service_enable_now bluetooth
+b13_ok "Bluetooth habilitado."
