@@ -2,7 +2,10 @@
 set -euo pipefail
 B13_ROOT="${B13_ROOT:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"; source "$B13_ROOT/lib/b13-lib.sh"; b13_parse_common_flags "$@"; b13_setup_logging; b13_need_root
 usage(){ echo "Uso: sudo b13-profile {tvbox|maintenance|desktop} [--with-apps] [--yes] [--dry-run]"; }
-PROFILE="${1:-}"; [[ -n "$PROFILE" && "$PROFILE" != --* ]] && shift || true
+PROFILE="${1:-}"
+if [[ -n "$PROFILE" && "$PROFILE" != --* ]]; then
+  shift
+fi
 WITH_APPS=0
 for a in "$@"; do [[ "$a" == --with-apps ]] && WITH_APPS=1; done
 [[ "$PROFILE" =~ ^(tvbox|maintenance|desktop)$ ]] || { usage; exit 2; }
